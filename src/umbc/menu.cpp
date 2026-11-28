@@ -47,8 +47,8 @@ umbc::Robot::MatchType umbc::Menu::menu_match() {
 umbc::Robot::AllianceColor umbc::Menu::menu_alliance() {
 
     std::vector<umbc::UI::Action> actions = {
-        {"Red Alliance", "Competition side: red"},
-        {"Blue Alliance", "Competition side: blue"}
+        {"Red Alliance", ""},
+        {"Blue Alliance", ""}
     };
     std::size_t selection = umbc::UI::choose_radio("Alliance Color",
         "Choose the match alliance", actions);
