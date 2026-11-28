@@ -64,6 +64,17 @@ umbc::UI::set_accent_text_color(pros::Color::black);
 
 The framework uses generic fallback identity text and dark colors until branding is configured. Each team defines one palette at startup; there is no runtime preset-theme menu.
 
+### Generate a team logo
+
+The V5 UI expects an embedded 56×56 XRGB logo. From the project root, install the logo generator dependency and provide a PNG or another Pillow-supported image:
+
+```sh
+python -m pip install -r software/generate_ui_logo/requirements.txt
+python software/generate_ui_logo/generate_ui_logo.py path/to/logo.png
+```
+
+The command automatically updates `src/umbc/ui_logo.cpp`. Use `--background #RRGGBB` to match `set_background_color()` so the logo has no visible background tile. The generator removes matching connected edge-background pixels, preserves transparent areas, and fits the logo content within the required canvas. Use `--keep-background` when the source background should be retained, or `--background-tolerance VALUE` to adjust edge-background removal.
+
 ## UMBC framework
 
 | Class | Purpose |

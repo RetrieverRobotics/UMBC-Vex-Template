@@ -1,7 +1,7 @@
 /**
  * @file umbc/ui_logo.hpp
  *
- * Contains the embedded Retriever Robotics logo used by the touchscreen UI.
+ * Contains the embedded team logo used by the touchscreen UI.
  */
 
 #ifndef _UMBC_UI_LOGO_HPP_
