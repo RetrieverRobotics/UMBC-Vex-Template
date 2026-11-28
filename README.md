@@ -1,6 +1,6 @@
 # UMBC VEX Template
 
-A VEX V5 robot project template with reusable robot support in the `umbc` C++ namespace. The template provides a `Robot` framework and supporting classes for controller input, LCD menus, configuration, file navigation, and recorded autonomous routines.
+A VEX V5 robot project template with reusable robot support in the `umbc` C++ namespace. The template provides a `Robot` framework and supporting classes for controller input, touchscreen menus, configuration, file navigation, and recorded autonomous routines.
 
 ## Getting started
 
@@ -10,7 +10,7 @@ A VEX V5 robot project template with reusable robot support in the `umbc` C++ na
 
    ```sh
    pros make
-   pros upload
+   pros upload --slot 1
    ```
 
 The template targets a VEX V5 Brain. Robot hardware configuration and behavior are intentionally left to the team.
@@ -39,7 +39,7 @@ The main customization points are methods on `umbc::Robot`:
 - `opcontrol()` in `src/opcontrol.cpp` — implement the driver-control loop. The template exposes `controller_master` and `controller_partner` as `umbc::Controller*` pointers, so the same control code can read physical or virtual controller input.
 - `autonomous_competition()` and `autonomous_skills()` in `src/autonomous.cpp` — implement the programmed routines for each match type.
 
-`src/main.cpp` contains the V5 lifecycle entry points and invokes the `Robot` framework. Set `PARTNER_CONTROLLER` there to `1` when training or replaying routines that use a partner controller; it defaults to `0`.
+`src/main.cpp` contains the V5 lifecycle entry points and invokes the `Robot` framework. Set `is_partner_controller` there to `true` when training or replaying routines that use a partner controller; it defaults to `false`.
 
 ## UMBC framework
 
@@ -49,15 +49,15 @@ The main customization points are methods on `umbc::Robot`:
 | `umbc::Controller` | Common interface used by physical (`PController`) and virtual (`VController`) controllers. |
 | `umbc::ControllerRecorder` and `umbc::ControllerInput` | Capture controller states at a configured polling interval and save them for later playback. |
 | `umbc::VController` | Replays controller input from a recording through the same interface used for a physical controller. |
-| `umbc::Menu` and `umbc::LCD` | Provide the on-brain selection menus and helpers for the V5 Brain LCD. |
+| `umbc::Menu` and `umbc::UI` | Provide touch-based selection menus, status views, theming, and the custom V5 Brain interface. |
 | `umbc::Json` | Parses and writes JSON while preserving unrelated values in the document. |
 | `umbc::FileExplorer` | Lists files and navigates directories on the robot's SD card. |
 
 Individual declarations are in `include/umbc/`; `include/umbc.h` includes the framework headers.
 
-## Using the LCD menu
+## Using the touchscreen menu
 
-The menu appears on the Brain's LCD during competition initialization. Use the three buttons below the screen to choose the displayed options: the left button selects option 1, the center button selects option 2, and the right button selects option 3. A `Back` option returns to the previous menu.
+The menu appears on the Brain's touchscreen during competition initialization. Navigation screens use tappable cards, while setting screens use radio selections with **Continue** and **Back** actions. Recording names appear in a scrollable list, and match time uses a slider. The default dark theme uses UMBC Retriever Robotics black and gold styling. Other dark themes can be selected from **Utilities > Appearance**.
 
 The initial flow is:
 
@@ -69,16 +69,17 @@ When the robot is in Competition mode, the selected autonomous routine is used w
 
 ### Utilities
 
-Choose **Utilities** from the initial menu to open **Select Autonomous** and **Set Match Time**.
+Choose **Utilities** from the initial menu to configure autonomous selection, match time, or appearance.
 
-- **Select Autonomous:** Choose the Competition or Skills category, then choose **Recorded** or **Programmed**. Programmed selections call the corresponding `autonomous_competition()` or `autonomous_skills()` implementation. For a recorded selection, move through the list with **Next** (left button), choose the highlighted recording with **Select** (center), or return with **Back** (right). The menu only lists `.auto` recordings and hides partner-controller files.
-- **Set Match Time:** Choose Competition or Skills, then use the left button to add five seconds and the center button to subtract five seconds. The right button saves. Values are bounded from 0 to 3600 seconds.
+- **Select Autonomous:** Choose the Competition or Skills category, then choose **Recorded** or **Programmed** with the radio selection. Programmed selections call the corresponding `autonomous_competition()` or `autonomous_skills()` implementation. For a recorded selection, scroll the radio list, tap a recording, then select **Continue**. **Back** returns to autonomous type selection. The menu only lists `.auto` recordings and hides partner-controller files.
+- **Match Time:** Choose Competition or Skills, then use the left and right arrow buttons to adjust by five seconds. Tap **Save** to keep it or **Back** to discard changes. Values are bounded from 0 to 3600 seconds.
+- **Appearance:** Choose Retriever, Ocean, or High Contrast theme colors.
 
 Autonomous selections and both match times are stored in `/usd/config.json` on the Brain's SD card and loaded at startup. Saving a setting updates the relevant values while preserving unrelated JSON settings already in the file.
 
 ### Training an autonomous routine
 
-To record a routine, choose the desired match type and **Train Autonomous** mode in the initial menu. When operator control starts, the framework records the physical controller input for the configured match duration and saves it to that match type's autonomous directory. Training requires an SD card and the category directory described below. The default configuration records the master controller; set `PARTNER_CONTROLLER` to `1` in `src/main.cpp` if the routine should also record partner-controller input. The program exits after training finishes.
+To record a routine, choose the desired match type and **Train Autonomous** mode in the initial menu. When operator control starts, the framework records the physical controller input for the configured match duration and saves it to that match type's autonomous directory. Training requires an SD card and the category directory described below. The default configuration records the master controller; set `is_partner_controller` to `true` in `src/main.cpp` if the routine should also record partner-controller input. The program exits after training finishes.
 
 ## Recorded autonomous routines
 
@@ -97,5 +98,6 @@ Recording files use the `.auto` extension. When partner-controller recording is 
 
 - Start with `include/umbc/robot.hpp` for the robot's modes, selections, and public operations.
 - See `src/main.cpp` for how the framework is connected to the V5 program lifecycle.
-- See `src/umbc/menu.cpp` for the LCD menu flow and `src/umbc/robot.cpp` for autonomous selection, training, and match-time behavior.
+- See `src/umbc/menu.cpp` for the touchscreen menu flow and `src/umbc/robot.cpp` for autonomous selection, training, and match-time behavior.
+- See `src/umbc/ui.cpp` for screen layout, touch handling, status views, and color themes.
 - See the corresponding files in `src/umbc/` for the implementation of each framework class.

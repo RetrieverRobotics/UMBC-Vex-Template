@@ -55,56 +55,43 @@ namespace umbc {
                 SET_MATCH_TIME = 1      // utility for setting match times
             };
 
-            // delay for when continuously polling LCD buttons in milliseconds
-            static constexpr std::uint32_t lcd_btn_polling_delay_ms = 10;
+            // action positions returned by the touchscreen UI
+            static constexpr std::size_t selection_first = 0;
+            static constexpr std::size_t selection_second = 1;
+            static constexpr std::size_t selection_third = 2;
 
-            // number of recordings displayed per page on the recording sub-menu
-            static constexpr std::uint32_t recordings_per_page = 3;
-
-            // maximum number of characters of a recording name to display
-            static constexpr std::uint32_t recording_display_length_max = 35;
-
-            // suffix appended to recording names truncated for display
-            static constexpr char* recording_truncation_suffix = (char*)"...";
-
-            // LCD line of the first recording displayed on the recording sub-menu
-            static constexpr std::uint32_t recording_list_first_line = 3;
-
-            // LCD line of the options displayed on the recording sub-menu
-            static constexpr std::uint32_t options_line = 7;
-        
             umbc::Robot* robot = nullptr;   // reference to robot being configured by the menu
 
             /**
-             * @brief Menu to select the competition type using the LLEMU
+             * @brief Menu to select the competition type
              * 
              * @returns Match type that was selected. Otherwise umbc::MatchType::NONE
              */
             umbc::Robot::MatchType menu_match();
 
             /**
-             * @brief Menu to select the alliance color using the LLEMU
+             * @brief Menu to select the alliance color
              *
              * @returns Alliance color that was selected. Otherwise umbc::Robot::AllianceColor::NONE
              */
             umbc::Robot::AllianceColor menu_alliance();
 
             /**
-             * @brief Menu to select the robot mode using the LLEMU
+             * @brief Menu to select the robot mode
              * 
              * @returns Robot mode that was selected. Otherwise umbc::RobotMode::NONE
              */
             umbc::Robot::Mode menu_mode();
 
             /**
-             * @brief Menu to access robot utilities using the LLEMU
+             * @brief Menu to access robot utilities
              * 
              * @returns Utility that was selected. Otherwise umbc::Menu::Utility::NONE
              */
             umbc::Menu::Utility menu_utilities();
 
             /**
-             * @brief Menu to select the autonomous selection category using the LLEMU
+             * @brief Menu to select the autonomous selection category
              * 
              * @returns Match type of the category that was selected. Otherwise
              *      umbc::Robot::MatchType::NONE
@@ -112,7 +99,7 @@ namespace umbc {
             umbc::Robot::MatchType menu_autonomous_category();
 
             /**
-             * @brief Menu to select the autonomous type using the LLEMU
+             * @brief Menu to select the autonomous type
              * 
              * @param category: Match type of the category being selected for
              * 
@@ -122,7 +109,7 @@ namespace umbc {
             umbc::Robot::AutonomousType menu_autonomous_type(umbc::Robot::MatchType category);
 
             /**
-             * @brief Menu to select an autonomous recording using the LLEMU
+             * @brief Menu to select an autonomous recording
              * 
              * Lists the autonomous recordings found in the category's autonomous
              * directory on the SD card for selection.
@@ -135,7 +122,7 @@ namespace umbc {
             std::string menu_autonomous_recording(umbc::Robot::MatchType category);
 
             /**
-             * @brief Menu to select the match time category using the LLEMU
+             * @brief Menu to select the match time category
              * 
              * @returns Match type of the category that was selected. Otherwise
              *      umbc::Robot::MatchType::NONE
@@ -143,7 +130,7 @@ namespace umbc {
             umbc::Robot::MatchType menu_match_time_category();
 
             /**
-             * @brief Menu to change the match time using the LLEMU
+             * @brief Menu to change the match time
              * 
              * Displays the current match time for the category, which can be
              * decreased or increased by umbc::Robot::match_time_increment_s until
@@ -151,9 +138,19 @@ namespace umbc {
              * 
              * @param category: Match type of the category being changed
              * 
-             * @returns Match time in seconds that was saved
+             * @param match_time_s: Match time to display and populate when saved
+             *
+             * @return True if Save was selected. Otherwise false for Back
              */
-            std::uint32_t menu_match_time(umbc::Robot::MatchType category);
+            bool menu_match_time(umbc::Robot::MatchType category,
+                std::uint32_t& match_time_s);
+
+            /**
+             * @brief Menu to select the touchscreen UI theme
+             *
+             * @return True if a theme was selected. Otherwise false for Back
+             */
+            bool menu_theme();
 
 
         public:
@@ -166,7 +163,7 @@ namespace umbc {
             Menu(umbc::Robot* robot);
 
             /**
-             * @brief Menu for selecting match type, robot mode and tournament alliance color using the LLEMU
+             * @brief Menu for selecting match type, robot mode and tournament alliance color
              */
             void robot_menu();
     };
