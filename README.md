@@ -84,7 +84,7 @@ The menu appears on the Brain's touchscreen during competition initialization. N
 
 The initial flow is:
 
-1. Select **Competition**, **Skills**, or **Utilities**.
+1. From **Robot Setup**, choose **Competition**, **Skills**, or **Utilities**.
 2. For a match, select **Competition** or **Train Autonomous** mode.
 3. For tournament matches, select **Red** or **Blue** alliance. Skills matches skip alliance selection.
 
@@ -94,7 +94,7 @@ Status screens use a theme-independent indicator: red while disabled or reportin
 
 ### Utilities
 
-Choose **Utilities** from the initial menu to configure autonomous selection or match time.
+Choose **Utilities** from the Robot Setup screen to configure autonomous selection or match time.
 
 - **Select Autonomous:** Choose the Competition or Skills category, then choose **Recorded** or **Programmed** with the radio selection. Programmed selections call the corresponding `autonomous_competition()` or `autonomous_skills()` implementation. For a recorded selection, scroll the radio list, tap a recording, then select **Continue**. **Back** returns to autonomous type selection. The menu only lists `.auto` recordings and hides partner-controller files.
 - **Match Time:** Choose Competition or Skills, then use the left and right arrow buttons to adjust by five seconds. Tap **Save** to keep it or **Back** to discard changes. Values are bounded from 0 to 3600 seconds.

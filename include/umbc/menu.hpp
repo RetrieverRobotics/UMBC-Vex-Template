@@ -64,9 +64,10 @@ namespace umbc {
             umbc::Robot* robot = nullptr;   // reference to robot being configured by the menu
 
             /**
-             * @brief Menu to select the competition type
+             * @brief Home menu for selecting a match or opening utilities
              * 
-             * @returns Match type that was selected. Otherwise umbc::MatchType::NONE
+             * @returns Selected match type. Otherwise
+             *      umbc::Robot::MatchType::NONE for Utilities
              */
             umbc::Robot::MatchType menu_match();
 

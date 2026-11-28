@@ -23,12 +23,12 @@ using namespace std;
 umbc::Robot::MatchType umbc::Menu::menu_match() {
 
     std::vector<umbc::UI::Action> actions = {
-        {"Competition", "Tournament match"},
-        {"Skills", "Skills challenge"},
-        {"Utilities", "Autonomous routines and match timing"}
+        {"Competition", "Configure a tournament match"},
+        {"Skills", "Configure a skills run"},
+        {"Utilities", "Configure autonomous routines and match timing"}
     };
-    std::size_t selection = umbc::UI::choose("Select Match Type",
-        "Choose how the robot will run", actions);
+    std::size_t selection = umbc::UI::choose("Robot Setup",
+        "Choose a match or open configuration utilities", actions);
 
     if (this->selection_first == selection) {
         INFO("tournament selected for match type");
