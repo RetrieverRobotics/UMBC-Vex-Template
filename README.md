@@ -57,15 +57,17 @@ Individual declarations are in `include/umbc/`; `include/umbc.h` includes the fr
 
 ## Using the touchscreen menu
 
-The menu appears on the Brain's touchscreen during competition initialization. Navigation screens use tappable cards, while setting screens use radio selections with **Continue** and **Back** actions. Recording names appear in a scrollable list, and match time uses a slider. The default dark theme uses UMBC Retriever Robotics black and gold styling. Other dark themes can be selected from **Utilities > Appearance**.
+The menu appears on the Brain's touchscreen during competition initialization. Navigation screens use tappable cards that show the theme accent while pressed. Setting screens use circular radio selections with **Continue** and **Back** actions. Recording names appear in a scrollable radio list, and match time uses left/right arrow buttons for precise adjustments. The default dark theme uses UMBC Retriever Robotics black and gold styling. Other dark themes can be selected from **Utilities > Appearance**.
 
 The initial flow is:
 
-1. Select **Tournament**, **Skills**, or **Utilities**.
+1. Select **Competition**, **Skills**, or **Utilities**.
 2. For a match, select **Competition** or **Train Autonomous** mode.
 3. For tournament matches, select **Red** or **Blue** alliance. Skills matches skip alliance selection.
 
 When the robot is in Competition mode, the selected autonomous routine is used when the autonomous period runs. The menu selection flow ends after the required match, mode, and (for tournament) alliance choices are made.
+
+Status screens use a theme-independent indicator: red while disabled or reporting an error, and green while active or after a successful save. After configuration completes, the UI returns to **Robot Disabled / Waiting for competition control**.
 
 ### Utilities
 
@@ -74,6 +76,8 @@ Choose **Utilities** from the initial menu to configure autonomous selection, ma
 - **Select Autonomous:** Choose the Competition or Skills category, then choose **Recorded** or **Programmed** with the radio selection. Programmed selections call the corresponding `autonomous_competition()` or `autonomous_skills()` implementation. For a recorded selection, scroll the radio list, tap a recording, then select **Continue**. **Back** returns to autonomous type selection. The menu only lists `.auto` recordings and hides partner-controller files.
 - **Match Time:** Choose Competition or Skills, then use the left and right arrow buttons to adjust by five seconds. Tap **Save** to keep it or **Back** to discard changes. Values are bounded from 0 to 3600 seconds.
 - **Appearance:** Choose Retriever, Ocean, or High Contrast theme colors.
+
+The currently saved recording is selected when its list opens. Confirmation dialogs place the cancel action on the left and the accented save/confirm action on the right.
 
 Autonomous selections and both match times are stored in `/usd/config.json` on the Brain's SD card and loaded at startup. Saving a setting updates the relevant values while preserving unrelated JSON settings already in the file.
 

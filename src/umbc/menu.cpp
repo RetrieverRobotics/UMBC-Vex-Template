@@ -170,11 +170,12 @@ umbc::Robot::AutonomousType umbc::Menu::menu_autonomous_type(
 
 std::string umbc::Menu::menu_autonomous_recording(umbc::Robot::MatchType category) {
 
+    // resolve extension and partner suffix once before filtering the directory
     std::string recording_name;
     std::string file_extension = std::string(umbc::Robot::autonomous_file_extension);
     std::string partner_suffix = std::string(umbc::Robot::autonomous_partner_suffix);
 
-    if (0 == pros::usd::is_installed()) {
+    if (this->sd_not_installed == pros::usd::is_installed()) {
         ERROR("cannot list autonomous recordings; no SD Card detected");
         umbc::UI::show_status("No SD Card Detected", "Insert an SD card and restart",
             umbc::UI::Tone::WARNING);
@@ -187,15 +188,18 @@ std::string umbc::Menu::menu_autonomous_recording(umbc::Robot::MatchType categor
     std::vector<std::string> recordings;
     for (const std::string& file : file_explorer.get_files()) {
 
+        // only primary controller recordings belong in the selection list
         if (file.size() <= file_extension.size()
-            || 0 != file.compare(file.size() - file_extension.size(),
+            || this->string_compare_equal != file.compare(
+                file.size() - file_extension.size(),
                 file_extension.size(), file_extension)) {
             continue;
         }
 
         std::string name = file.substr(0, file.size() - file_extension.size());
         if (name.size() >= partner_suffix.size()
-            && 0 == name.compare(name.size() - partner_suffix.size(),
+            && this->string_compare_equal == name.compare(
+                name.size() - partner_suffix.size(),
                 partner_suffix.size(), partner_suffix)) {
             continue;
         }
@@ -213,9 +217,10 @@ std::string umbc::Menu::menu_autonomous_recording(umbc::Robot::MatchType categor
         return recording_name;
     }
 
+    // initialize the radio list with the recording currently stored in configuration
     std::size_t selected = this->selection_first;
     std::string current_recording = this->robot->get_autonomous_name(category);
-    for (std::size_t i = 0; recordings.size() > i; ++i) {
+    for (std::size_t i = this->selection_first; recordings.size() > i; ++i) {
         if (current_recording == recordings[i]) {
             selected = i;
             break;
@@ -442,7 +447,9 @@ void umbc::Menu::robot_menu() {
             }
 
             case umbc::Menu::SubMenu::MATCH_TIME: {
-                std::uint32_t match_time_s = 0;
+
+                // Back leaves the saved match time unchanged
+                std::uint32_t match_time_s = umbc::Robot::match_time_min_s;
                 if (true == this->menu_match_time(match_time_category, match_time_s)) {
                     this->robot->set_match_time(match_time_category, match_time_s);
                     umbc::UI::show_status("Match Time Saved",

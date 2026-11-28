@@ -59,6 +59,8 @@ namespace umbc {
             static constexpr std::size_t selection_first = 0;
             static constexpr std::size_t selection_second = 1;
             static constexpr std::size_t selection_third = 2;
+            static constexpr std::int32_t string_compare_equal = 0;
+            static constexpr std::uint8_t sd_not_installed = 0;
 
             umbc::Robot* robot = nullptr;   // reference to robot being configured by the menu
 

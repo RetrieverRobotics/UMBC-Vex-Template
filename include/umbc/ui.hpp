@@ -65,29 +65,6 @@ namespace umbc {
         private:
 
             /**
-             * State shared with LVGL event callbacks
-             */
-            struct Interaction {
-                volatile bool finished = false;
-                volatile std::size_t result = 0;
-                std::size_t selected = 0;
-                std::size_t back_result = 0;
-                std::vector<lv_obj_t*> controls;
-                std::uint32_t minimum = 0;
-                std::uint32_t maximum = 0;
-                std::uint32_t increment = 1;
-                lv_obj_t* value_label = nullptr;
-            };
-
-            /**
-             * Associates an LVGL event target with an interaction choice
-             */
-            struct EventBinding {
-                umbc::UI::Interaction* interaction = nullptr;
-                std::size_t index = 0;
-            };
-
-            /**
              * Colors for the active UI theme
              */
             struct Colors {
@@ -98,6 +75,48 @@ namespace umbc {
                 std::uint32_t accent;
                 std::uint32_t accent_text;
             };
+
+            // interaction result values
+            static constexpr std::size_t first_index = 0;
+            static constexpr std::size_t cancelled_result = 0;
+            static constexpr std::size_t saved_result = 1;
+            static constexpr std::size_t last_result_offset = 1;
+            static constexpr std::uint32_t no_custom_accent_color = 0;
+            static constexpr std::uint32_t zero_value = 0;
+            static constexpr std::uint32_t default_increment = 1;
+
+            /**
+             * State shared with LVGL event callbacks
+             */
+            struct Interaction {
+                volatile bool finished = false;       // whether an interaction completed
+                volatile std::size_t result = cancelled_result;  // final result returned to the caller
+                std::size_t selected = first_index;               // currently selected option or value
+                std::size_t back_result = cancelled_result;       // result returned by the Back action
+                std::vector<lv_obj_t*> controls;      // controls participating in exclusive selection
+                std::uint32_t minimum = zero_value;                // minimum adjustment value
+                std::uint32_t maximum = zero_value;                // maximum adjustment value
+                std::uint32_t increment = default_increment;       // amount changed per adjustment
+                lv_obj_t* value_label = nullptr;       // label displaying an adjustment value
+            };
+
+            /**
+             * Associates an LVGL event target with an interaction choice
+             */
+            struct EventBinding {
+                umbc::UI::Interaction* interaction = nullptr;
+                std::size_t index = first_index;
+            };
+
+            static constexpr std::int32_t default_style_selector = 0;
+            static constexpr std::int16_t no_border_width = 0;
+            static constexpr std::int16_t horizontal_padding_multiplier = 2;
+            static constexpr std::int16_t circle_radius_divisor = 2;
+            static constexpr std::int16_t list_padding = 6;
+            static constexpr std::int16_t list_row_gap = 4;
+            static constexpr std::int16_t full_percentage = 100;
+            static constexpr std::uint16_t logo_flags = 0;
+            static constexpr std::uint32_t logo_reserved = 0;
 
             // V5 Brain screen dimensions
             static constexpr std::int16_t screen_width = 480;
@@ -118,6 +137,7 @@ namespace umbc {
             static constexpr std::int16_t card_radius = 10;
             static constexpr std::int16_t card_height = 48;
             static constexpr std::int16_t card_gap = 6;
+
             // action menu dimensions
             static constexpr std::size_t action_column_count = 2;
             static constexpr std::size_t action_limit = 4;
@@ -126,7 +146,6 @@ namespace umbc {
             static constexpr std::int16_t action_row_height = 72;
             static constexpr std::int16_t action_title_y = 5;
             static constexpr std::int16_t action_detail_y = 29;
-            static constexpr std::size_t first_action = 0;
             static constexpr std::int16_t action_list_y = 72;
 
             // radio selection dimensions
@@ -195,6 +214,46 @@ namespace umbc {
             static constexpr std::uint32_t status_active_color = 0x0046D27A;
             static constexpr std::uint32_t status_warning_color = 0x00FFC000;
             static constexpr std::uint32_t status_error_color = 0x00FF5353;
+
+            // UMBC Retriever Robotics theme colors
+            static constexpr std::uint32_t retriever_background_color = 0x00121418;
+            static constexpr std::uint32_t retriever_surface_color = 0x0020252D;
+            static constexpr std::uint32_t retriever_text_color = 0x00F5F5F5;
+            static constexpr std::uint32_t retriever_text_secondary_color = 0x00AEB5C0;
+            static constexpr std::uint32_t retriever_accent_color = 0x00FFC000;
+            static constexpr std::uint32_t retriever_accent_text_color = 0x00121418;
+
+            // Ocean theme colors
+            static constexpr std::uint32_t ocean_background_color = 0x00091018;
+            static constexpr std::uint32_t ocean_surface_color = 0x00152231;
+            static constexpr std::uint32_t ocean_text_color = 0x00F1F8FF;
+            static constexpr std::uint32_t ocean_text_secondary_color = 0x0099B8CC;
+            static constexpr std::uint32_t ocean_accent_color = 0x0039B8FF;
+            static constexpr std::uint32_t ocean_accent_text_color = 0x00091018;
+
+            // High Contrast theme colors
+            static constexpr std::uint32_t high_contrast_background_color = 0x00000000;
+            static constexpr std::uint32_t high_contrast_surface_color = 0x00181818;
+            static constexpr std::uint32_t high_contrast_text_color = 0x00FFFFFF;
+            static constexpr std::uint32_t high_contrast_text_secondary_color = 0x00D0D0D0;
+            static constexpr std::uint32_t high_contrast_accent_color = 0x00FFFF00;
+            static constexpr std::uint32_t high_contrast_accent_text_color = 0x00000000;
+
+            static constexpr umbc::UI::Colors retriever_theme_colors = {
+                retriever_background_color, retriever_surface_color,
+                retriever_text_color, retriever_text_secondary_color,
+                retriever_accent_color, retriever_accent_text_color
+            };
+            static constexpr umbc::UI::Colors ocean_theme_colors = {
+                ocean_background_color, ocean_surface_color,
+                ocean_text_color, ocean_text_secondary_color,
+                ocean_accent_color, ocean_accent_text_color
+            };
+            static constexpr umbc::UI::Colors high_contrast_theme_colors = {
+                high_contrast_background_color, high_contrast_surface_color,
+                high_contrast_text_color, high_contrast_text_secondary_color,
+                high_contrast_accent_color, high_contrast_accent_text_color
+            };
 
             // embedded logo dimensions
             static constexpr std::int16_t logo_width = 56;
@@ -289,6 +348,8 @@ namespace umbc {
 
             /**
              * @brief Waits until an LVGL interaction callback completes
+             *
+             * @param interaction: Interaction state updated by LVGL callbacks
              */
             static void wait_for_interaction(umbc::UI::Interaction& interaction);
 
@@ -321,7 +382,7 @@ namespace umbc {
             static void back_event(lv_event_t* event);
 
             /**
-             * @brief Updates the displayed match-time value from a slider
+             * @brief Decreases an adjustment value
              *
              * @param event: LVGL value-changed event
              */
@@ -343,6 +404,8 @@ namespace umbc {
 
             /**
              * @brief Calculates the status accent for a tone
+             *
+             * @param tone: Status severity or state
              *
              * @return Accent color for the tone
              */
@@ -395,6 +458,10 @@ namespace umbc {
 
             /**
              * @brief Displays a radio selection screen with Continue and Back actions
+             *
+             * @param title: Selection title
+             * @param subtitle: Optional selection subtitle
+             * @param options: Options to display
              *
              * @return Selected option index. Otherwise options.size() for Back
              */
