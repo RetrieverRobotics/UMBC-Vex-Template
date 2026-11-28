@@ -25,7 +25,7 @@ umbc::Robot::MatchType umbc::Menu::menu_match() {
     std::vector<umbc::UI::Action> actions = {
         {"Competition", "Tournament match"},
         {"Skills", "Skills challenge"},
-        {"Utilities", "Autonomous, timing and appearance"}
+        {"Utilities", "Autonomous routines and match timing"}
     };
     std::size_t selection = umbc::UI::choose("Select Match Type",
         "Choose how the robot will run", actions);
@@ -95,7 +95,6 @@ umbc::Menu::Utility umbc::Menu::menu_utilities() {
     std::vector<umbc::UI::Action> actions = {
         {"Select Autonomous", "Choose a programmed or recorded routine"},
         {"Match Time", "Set the autonomous duration"},
-        {"Appearance", "Choose a display color theme"},
         {"Back", "Return to match type"}
     };
     std::size_t selection = umbc::UI::choose("Utilities",
@@ -109,11 +108,6 @@ umbc::Menu::Utility umbc::Menu::menu_utilities() {
         INFO("match time selected for utility");
         return umbc::Menu::Utility::SET_MATCH_TIME;
     }
-    if (this->selection_third == selection) {
-        INFO("appearance selected for utility");
-        this->menu_theme();
-    }
-
     INFO("back selected");
     return umbc::Menu::Utility::NONE;
 }
@@ -278,44 +272,6 @@ bool umbc::Menu::menu_match_time(umbc::Robot::MatchType category,
         INFO("back selected; match time was not changed");
     }
     return saved;
-}
-
-
-bool umbc::Menu::menu_theme() {
-
-    std::vector<umbc::UI::Action> actions = {
-        {"Retriever", "UMBC black and gold"},
-        {"Ocean", "Dark blue and cyan"},
-        {"High Contrast", "Black, white and yellow"}
-    };
-    std::size_t selection = umbc::UI::choose_radio("Appearance",
-        "Select a touchscreen theme", actions);
-
-    switch (selection) {
-
-        case umbc::Menu::selection_first: {
-            umbc::UI::set_theme(umbc::UI::Theme::RETRIEVER);
-            INFO("retriever UI theme selected");
-            return true;
-        }
-
-        case umbc::Menu::selection_second: {
-            umbc::UI::set_theme(umbc::UI::Theme::OCEAN);
-            INFO("ocean UI theme selected");
-            return true;
-        }
-
-        case umbc::Menu::selection_third: {
-            umbc::UI::set_theme(umbc::UI::Theme::HIGH_CONTRAST);
-            INFO("high contrast UI theme selected");
-            return true;
-        }
-
-        default: {
-            INFO("back selected");
-            return false;
-        }
-    }
 }
 
 

@@ -26,6 +26,7 @@ src/
   initialize.cpp         User initialization
   opcontrol.cpp          User driver-control loop
   autonomous.cpp         User competition and skills routines
+  branding.cpp           User team name, number, logo, and default theme
   umbc/                  UMBC class implementations
 ```
 
@@ -38,8 +39,30 @@ The main customization points are methods on `umbc::Robot`:
 - `initialize()` in `src/initialize.cpp` — initialize motors, sensors, and other robot hardware.
 - `opcontrol()` in `src/opcontrol.cpp` — implement the driver-control loop. The template exposes `controller_master` and `controller_partner` as `umbc::Controller*` pointers, so the same control code can read physical or virtual controller input.
 - `autonomous_competition()` and `autonomous_skills()` in `src/autonomous.cpp` — implement the programmed routines for each match type.
+- `configure_ui()` in `src/branding.cpp` — set the team name, VEX team number, whether the bundled logo is shown, and the default UI theme.
 
 `src/main.cpp` contains the V5 lifecycle entry points and invokes the `Robot` framework. Set `is_partner_controller` there to `true` when training or replaying routines that use a partner controller; it defaults to `false`.
+
+## Team branding
+
+Edit `src/branding.cpp` before distributing the template to a team. Configure the team name and VEX team number with separate setters, then select `umbc::UI::Competition::V5RC` or `umbc::UI::Competition::VEX_U`. Set `set_logo_visibility(false)` for organizations that do not use the bundled Retriever Robotics logo. Create the UI theme with the six color setters, using named values from `pros::Color`.
+
+The UMBC implementation is:
+
+```cpp
+umbc::UI::set_team_name("RETRIEVER ROBOTICS");
+umbc::UI::set_team_number("UMBC");
+umbc::UI::set_competition(umbc::UI::Competition::VEX_U);
+umbc::UI::set_logo_visibility(true);
+umbc::UI::set_background_color(pros::Color::black);
+umbc::UI::set_surface_color(pros::Color::dim_gray);
+umbc::UI::set_text_color(pros::Color::white_smoke);
+umbc::UI::set_text_secondary_color(pros::Color::dark_gray);
+umbc::UI::set_accent_color(pros::Color::gold);
+umbc::UI::set_accent_text_color(pros::Color::black);
+```
+
+The framework uses generic fallback identity text and dark colors until branding is configured. Each team defines one palette at startup; there is no runtime preset-theme menu.
 
 ## UMBC framework
 
@@ -57,7 +80,7 @@ Individual declarations are in `include/umbc/`; `include/umbc.h` includes the fr
 
 ## Using the touchscreen menu
 
-The menu appears on the Brain's touchscreen during competition initialization. Navigation screens use tappable cards that show the theme accent while pressed. Setting screens use circular radio selections with **Continue** and **Back** actions. Recording names appear in a scrollable radio list, and match time uses left/right arrow buttons for precise adjustments. The default dark theme uses UMBC Retriever Robotics black and gold styling. Other dark themes can be selected from **Utilities > Appearance**.
+The menu appears on the Brain's touchscreen during competition initialization. Navigation screens use tappable cards that show the configured accent while pressed. Setting screens use circular radio selections with **Continue** and **Back** actions. Recording names appear in a scrollable radio list, and match time uses left/right arrow buttons for precise adjustments. `src/branding.cpp` defines the UI color palette once at startup.
 
 The initial flow is:
 
@@ -71,11 +94,10 @@ Status screens use a theme-independent indicator: red while disabled or reportin
 
 ### Utilities
 
-Choose **Utilities** from the initial menu to configure autonomous selection, match time, or appearance.
+Choose **Utilities** from the initial menu to configure autonomous selection or match time.
 
 - **Select Autonomous:** Choose the Competition or Skills category, then choose **Recorded** or **Programmed** with the radio selection. Programmed selections call the corresponding `autonomous_competition()` or `autonomous_skills()` implementation. For a recorded selection, scroll the radio list, tap a recording, then select **Continue**. **Back** returns to autonomous type selection. The menu only lists `.auto` recordings and hides partner-controller files.
 - **Match Time:** Choose Competition or Skills, then use the left and right arrow buttons to adjust by five seconds. Tap **Save** to keep it or **Back** to discard changes. Values are bounded from 0 to 3600 seconds.
-- **Appearance:** Choose Retriever, Ocean, or High Contrast theme colors.
 
 The currently saved recording is selected when its list opens. Confirmation dialogs place the cancel action on the left and the accented save/confirm action on the right.
 

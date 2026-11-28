@@ -313,6 +313,13 @@ namespace umbc {
             Robot();
 
             /**
+             * @brief Configures team branding used by the touchscreen UI
+             *
+             * @note Implemented by the user in branding.cpp
+             */
+            void configure_ui();
+
+            /**
              * @brief Performs user program initialization
              * 
              * Performs user implemented program initialization, such as initializing

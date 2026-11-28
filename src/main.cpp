@@ -37,7 +37,7 @@ void initialize() {
 	INFO("initializing robot...");
 
 	// initialize the custom touchscreen UI
-	umbc::UI::set_theme(umbc::UI::Theme::RETRIEVER);
+	robot.configure_ui();
 	umbc::UI::show_status("Initializing Robot", "Loading configuration...");
 
 	// load autonomous selections from the configuration file

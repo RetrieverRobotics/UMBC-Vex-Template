@@ -34,12 +34,11 @@ namespace umbc {
             static constexpr std::uint32_t message_display_delay_ms = 1000;
 
             /**
-             * Available UI color themes
+             * VEX competition programs
              */
-            enum class Theme : std::int32_t {
-                RETRIEVER = 0,
-                OCEAN = 1,
-                HIGH_CONTRAST = 2
+            enum class Competition : std::int32_t {
+                V5RC = 0,
+                VEX_U = 1
             };
 
             /**
@@ -127,6 +126,7 @@ namespace umbc {
             static constexpr std::int16_t logo_x = 14;
             static constexpr std::int16_t logo_y = 4;
             static constexpr std::int16_t header_text_x = 82;
+            static constexpr std::int16_t header_text_without_logo_x = 14;
             static constexpr std::int16_t header_title_y = 8;
             static constexpr std::int16_t header_subtitle_x = 83;
             static constexpr std::int16_t header_subtitle_y = 39;
@@ -215,44 +215,10 @@ namespace umbc {
             static constexpr std::uint32_t status_warning_color = 0x00FFC000;
             static constexpr std::uint32_t status_error_color = 0x00FF5353;
 
-            // UMBC Retriever Robotics theme colors
-            static constexpr std::uint32_t retriever_background_color = 0x00121418;
-            static constexpr std::uint32_t retriever_surface_color = 0x0020252D;
-            static constexpr std::uint32_t retriever_text_color = 0x00F5F5F5;
-            static constexpr std::uint32_t retriever_text_secondary_color = 0x00AEB5C0;
-            static constexpr std::uint32_t retriever_accent_color = 0x00FFC000;
-            static constexpr std::uint32_t retriever_accent_text_color = 0x00121418;
-
-            // Ocean theme colors
-            static constexpr std::uint32_t ocean_background_color = 0x00091018;
-            static constexpr std::uint32_t ocean_surface_color = 0x00152231;
-            static constexpr std::uint32_t ocean_text_color = 0x00F1F8FF;
-            static constexpr std::uint32_t ocean_text_secondary_color = 0x0099B8CC;
-            static constexpr std::uint32_t ocean_accent_color = 0x0039B8FF;
-            static constexpr std::uint32_t ocean_accent_text_color = 0x00091018;
-
-            // High Contrast theme colors
-            static constexpr std::uint32_t high_contrast_background_color = 0x00000000;
-            static constexpr std::uint32_t high_contrast_surface_color = 0x00181818;
-            static constexpr std::uint32_t high_contrast_text_color = 0x00FFFFFF;
-            static constexpr std::uint32_t high_contrast_text_secondary_color = 0x00D0D0D0;
-            static constexpr std::uint32_t high_contrast_accent_color = 0x00FFFF00;
-            static constexpr std::uint32_t high_contrast_accent_text_color = 0x00000000;
-
-            static constexpr umbc::UI::Colors retriever_theme_colors = {
-                retriever_background_color, retriever_surface_color,
-                retriever_text_color, retriever_text_secondary_color,
-                retriever_accent_color, retriever_accent_text_color
-            };
-            static constexpr umbc::UI::Colors ocean_theme_colors = {
-                ocean_background_color, ocean_surface_color,
-                ocean_text_color, ocean_text_secondary_color,
-                ocean_accent_color, ocean_accent_text_color
-            };
-            static constexpr umbc::UI::Colors high_contrast_theme_colors = {
-                high_contrast_background_color, high_contrast_surface_color,
-                high_contrast_text_color, high_contrast_text_secondary_color,
-                high_contrast_accent_color, high_contrast_accent_text_color
+            // generic dark theme used until the team palette is configured
+            static constexpr umbc::UI::Colors default_colors = {
+                0x00101010, 0x00202020, 0x00FFFFFF,
+                0x00C0C0C0, 0x00FFC000, 0x00000000
             };
 
             // embedded logo dimensions
@@ -263,10 +229,21 @@ namespace umbc {
             static constexpr std::uint32_t event_polling_delay_ms = 10;
 
             static umbc::UI::Colors colors;
+            static std::string team_name;
+            static std::string team_number;
+            static umbc::UI::Competition competition;
+            static bool is_logo_visible;
             static bool has_custom_accent;
             static std::uint32_t custom_accent;
             static std::uint32_t custom_accent_text;
             static lv_obj_t* screen;
+
+            /**
+             * @brief Retrieves the left coordinate for header text
+             *
+             * @return Header text coordinate for the current logo visibility
+             */
+            static std::int16_t header_x();
 
             /**
              * @brief Draws text on the UI screen
@@ -411,15 +388,88 @@ namespace umbc {
              */
             static std::uint32_t tone_color(umbc::UI::Tone tone);
 
+            /**
+             * @brief Converts a competition enum to its UI string
+             *
+             * @param competition: VEX competition program
+             *
+             * @return Display text for the competition
+             */
+            static std::string competition_name(
+                umbc::UI::Competition competition);
+
 
         public:
 
             /**
-             * @brief Selects a UI color theme
+             * @brief Sets the team name displayed by the touchscreen UI
              *
-             * @param theme: Theme to select
+             * @param team_name: Organization or team name
              */
-            static void set_theme(umbc::UI::Theme theme);
+            static void set_team_name(const std::string& team_name);
+
+            /**
+             * @brief Sets the team number displayed by the touchscreen UI
+             *
+             * @param team_number: VEX team number
+             */
+            static void set_team_number(const std::string& team_number);
+
+            /**
+             * @brief Sets the competition displayed by the touchscreen UI
+             *
+             * @param competition: VEX competition program
+             */
+            static void set_competition(umbc::UI::Competition competition);
+
+            /**
+             * @brief Sets whether the bundled Retriever Robotics logo is displayed
+             *
+             * @param show_logo: Whether to display the bundled Retriever Robotics logo
+             */
+            static void set_logo_visibility(bool show_logo);
+
+            /**
+             * @brief Sets the screen background color
+             *
+             * @param color: Background color
+             */
+            static void set_background_color(pros::Color color);
+
+            /**
+             * @brief Sets the card and button surface color
+             *
+             * @param color: Surface color
+             */
+            static void set_surface_color(pros::Color color);
+
+            /**
+             * @brief Sets the primary text color
+             *
+             * @param color: Text color
+             */
+            static void set_text_color(pros::Color color);
+
+            /**
+             * @brief Sets the secondary text color
+             *
+             * @param color: Secondary text color
+             */
+            static void set_text_secondary_color(pros::Color color);
+
+            /**
+             * @brief Sets the primary accent color
+             *
+             * @param color: Accent color
+             */
+            static void set_accent_color(pros::Color color);
+
+            /**
+             * @brief Sets the text color drawn over the primary accent
+             *
+             * @param color: Accent text color
+             */
+            static void set_accent_text_color(pros::Color color);
 
             /**
              * @brief Overrides the current theme's accent color

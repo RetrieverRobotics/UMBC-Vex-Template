@@ -23,37 +23,92 @@ using namespace umbc;
 using namespace std;
 
 
-umbc::UI::Colors umbc::UI::colors = umbc::UI::retriever_theme_colors;
+umbc::UI::Colors umbc::UI::colors = umbc::UI::default_colors;
+std::string umbc::UI::team_name = "VEX Robotics";
+std::string umbc::UI::team_number = "Team Number";
+umbc::UI::Competition umbc::UI::competition = umbc::UI::Competition::V5RC;
+bool umbc::UI::is_logo_visible = false;
 bool umbc::UI::has_custom_accent = false;
 std::uint32_t umbc::UI::custom_accent = umbc::UI::no_custom_accent_color;
 std::uint32_t umbc::UI::custom_accent_text = umbc::UI::no_custom_accent_color;
 lv_obj_t* umbc::UI::screen = nullptr;
 
 
-void umbc::UI::set_theme(umbc::UI::Theme theme) {
+std::int16_t umbc::UI::header_x() {
+    return umbc::UI::is_logo_visible
+        ? umbc::UI::header_text_x : umbc::UI::header_text_without_logo_x;
+}
 
-    umbc::UI::has_custom_accent = false;
 
-    switch (theme) {
+void umbc::UI::set_team_name(const std::string& team_name) {
 
-        case umbc::UI::Theme::OCEAN: {
-            umbc::UI::colors = umbc::UI::ocean_theme_colors;
-            break;
+    // preserve the generic fallback when no team name is configured
+    umbc::UI::team_name = team_name.empty() ? umbc::UI::team_name : team_name;
+}
+
+
+void umbc::UI::set_team_number(const std::string& team_number) {
+
+    // preserve the generic fallback when no team number is configured
+    umbc::UI::team_number = team_number.empty() ? umbc::UI::team_number : team_number;
+}
+
+
+void umbc::UI::set_competition(umbc::UI::Competition competition) {
+    umbc::UI::competition = competition;
+}
+
+
+void umbc::UI::set_logo_visibility(bool show_logo) {
+    umbc::UI::is_logo_visible = show_logo;
+}
+
+
+void umbc::UI::set_background_color(pros::Color color) {
+    umbc::UI::colors.background = static_cast<std::uint32_t>(color);
+}
+
+
+void umbc::UI::set_surface_color(pros::Color color) {
+    umbc::UI::colors.surface = static_cast<std::uint32_t>(color);
+}
+
+
+void umbc::UI::set_text_color(pros::Color color) {
+    umbc::UI::colors.text = static_cast<std::uint32_t>(color);
+}
+
+
+void umbc::UI::set_text_secondary_color(pros::Color color) {
+    umbc::UI::colors.text_secondary = static_cast<std::uint32_t>(color);
+}
+
+
+void umbc::UI::set_accent_color(pros::Color color) {
+    umbc::UI::colors.accent = static_cast<std::uint32_t>(color);
+}
+
+
+void umbc::UI::set_accent_text_color(pros::Color color) {
+    umbc::UI::colors.accent_text = static_cast<std::uint32_t>(color);
+}
+
+
+std::string umbc::UI::competition_name(umbc::UI::Competition competition) {
+
+    switch (competition) {
+
+        case umbc::UI::Competition::V5RC: {
+            return "V5RC";
         }
 
-        case umbc::UI::Theme::HIGH_CONTRAST: {
-            umbc::UI::colors = umbc::UI::high_contrast_theme_colors;
-            break;
-        }
-
-        case umbc::UI::Theme::RETRIEVER: {
-            umbc::UI::colors = umbc::UI::retriever_theme_colors;
-            break;
+        case umbc::UI::Competition::VEX_U: {
+            return "VEX U";
         }
 
         default: {
-            ERROR("cannot set UI theme; invalid theme");
-            break;
+            ERROR("cannot display competition; invalid competition");
+            return std::string();
         }
     }
 }
@@ -202,17 +257,21 @@ void umbc::UI::draw_logo(std::int16_t x, std::int16_t y) {
 
 void umbc::UI::draw_header(const std::string& title, const std::string& subtitle) {
 
-    umbc::UI::draw_logo(umbc::UI::logo_x, umbc::UI::logo_y);
-    umbc::UI::draw_text(umbc::UI::header_text_x, umbc::UI::header_title_y,
+    if (true == umbc::UI::is_logo_visible) {
+        umbc::UI::draw_logo(umbc::UI::logo_x, umbc::UI::logo_y);
+    }
+    std::int16_t text_x = umbc::UI::header_x();
+    umbc::UI::draw_text(text_x, umbc::UI::header_title_y,
         title, umbc::UI::colors.text, &lv_font_montserrat_24);
-    umbc::UI::draw_text(umbc::UI::header_subtitle_x, umbc::UI::header_subtitle_y,
+    umbc::UI::draw_text(text_x + (umbc::UI::header_subtitle_x
+        - umbc::UI::header_text_x), umbc::UI::header_subtitle_y,
         subtitle, umbc::UI::colors.text_secondary,
         &lv_font_montserrat_12);
 
     // alliance accents override the header accent while the selected theme remains unchanged
     std::uint32_t accent = umbc::UI::has_custom_accent
         ? umbc::UI::custom_accent : umbc::UI::colors.accent;
-    umbc::UI::draw_card(umbc::UI::header_accent_x, umbc::UI::header_accent_y,
+    umbc::UI::draw_card(text_x, umbc::UI::header_accent_y,
         umbc::UI::screen_width - umbc::UI::page_padding,
         umbc::UI::header_accent_y + umbc::UI::header_accent_height, accent);
 }
@@ -391,7 +450,8 @@ void umbc::UI::show_status(const std::string& title, const std::string& detail,
     umbc::UI::Tone tone) {
 
     umbc::UI::draw_background();
-    umbc::UI::draw_header("RETRIEVER ROBOTICS", "UMBC VEX U");
+    umbc::UI::draw_header(umbc::UI::team_name, umbc::UI::team_number
+        + " " + umbc::UI::competition_name(umbc::UI::competition));
     umbc::UI::draw_card(umbc::UI::status_x, umbc::UI::status_y,
         umbc::UI::screen_width - umbc::UI::page_padding,
         umbc::UI::status_bottom, umbc::UI::colors.surface);
@@ -408,7 +468,7 @@ void umbc::UI::show_status(const std::string& title, const std::string& detail,
         detail, umbc::UI::colors.text_secondary,
         &lv_font_montserrat_16);
     umbc::UI::draw_text(umbc::UI::status_footer_x, umbc::UI::status_footer_y,
-        "UMBC Robotics",
+        umbc::UI::team_number,
         umbc::UI::colors.text_secondary, &lv_font_montserrat_10);
 }
 

@@ -58,7 +58,6 @@ namespace umbc {
             // action positions returned by the touchscreen UI
             static constexpr std::size_t selection_first = 0;
             static constexpr std::size_t selection_second = 1;
-            static constexpr std::size_t selection_third = 2;
             static constexpr std::int32_t string_compare_equal = 0;
             static constexpr std::uint8_t sd_not_installed = 0;
 
@@ -146,14 +145,6 @@ namespace umbc {
              */
             bool menu_match_time(umbc::Robot::MatchType category,
                 std::uint32_t& match_time_s);
-
-            /**
-             * @brief Menu to select the touchscreen UI theme
-             *
-             * @return True if a theme was selected. Otherwise false for Back
-             */
-            bool menu_theme();
-
 
         public:
 
