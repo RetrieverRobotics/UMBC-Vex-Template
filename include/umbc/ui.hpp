@@ -154,6 +154,10 @@ namespace umbc {
             static constexpr std::int16_t radio_row_gap = 6;
             static constexpr std::int16_t radio_row_width = 452;
             static constexpr std::int16_t radio_indicator_size = 20;
+            static constexpr std::int16_t radio_indicator_text_gap = 8;
+            static constexpr std::int16_t radio_horizontal_padding = 10;
+            static constexpr std::int32_t text_line_space = 0;
+            static constexpr std::int32_t text_letter_space = 0;
 
             // bottom navigation dimensions
             static constexpr std::int16_t navigation_y = 194;
@@ -246,6 +250,20 @@ namespace umbc {
             static std::int16_t header_x();
 
             /**
+             * @brief Retrieves the active accent color
+             *
+             * @return Configured accent or current alliance override
+             */
+            static std::uint32_t active_accent();
+
+            /**
+             * @brief Retrieves the text color for the active accent
+             *
+             * @return Configured accent text or current alliance override
+             */
+            static std::uint32_t active_accent_text();
+
+            /**
              * @brief Draws text on the UI screen
              *
              * @param x: Horizontal position of the text
@@ -296,7 +314,7 @@ namespace umbc {
             static void draw_header(const std::string& title, const std::string& subtitle);
 
             /**
-             * @brief Draws the embedded Retriever Robotics logo
+             * @brief Draws the embedded team logo
              *
              * @param x: Horizontal position of the logo
              * @param y: Vertical position of the logo
@@ -317,6 +335,39 @@ namespace umbc {
             static void draw_action(std::int16_t x0, std::int16_t y0,
                 std::int16_t x1, std::int16_t y1, const umbc::UI::Action& action,
                 lv_event_cb_t callback, void* user_data);
+
+            /**
+             * @brief Vertically centers a checkbox indicator and its text in a radio row
+             *
+             * @param option: Radio checkbox to style
+             * @param text: Text displayed beside the indicator
+             * @param height: Available radio row height
+             */
+            static void center_radio_content(lv_obj_t* option,
+                const std::string& text, std::int16_t height);
+
+            /**
+             * @brief Applies the standard visual style to a radio option
+             *
+             * @param option: Radio checkbox to style
+             * @param text: Text displayed beside the indicator
+             * @param height: Radio row height
+             */
+            static void style_radio_option(lv_obj_t* option,
+                const std::string& text, std::int16_t height);
+
+            /**
+             * @brief Creates Back and Continue buttons for a screen
+             *
+             * @param interaction: Interaction state to complete
+             * @param primary_label: Label for the right primary action
+             * @param primary_callback: Callback for the primary action
+             * @param y0: Top coordinate of the buttons
+             * @param y1: Bottom coordinate of the buttons
+             */
+            static void draw_navigation(umbc::UI::Interaction& interaction,
+                const std::string& primary_label, lv_event_cb_t primary_callback,
+                std::int16_t y0, std::int16_t y1);
 
             /**
              * @brief Draws the active theme's base screen
@@ -361,7 +412,7 @@ namespace umbc {
             /**
              * @brief Decreases an adjustment value
              *
-             * @param event: LVGL value-changed event
+             * @param event: LVGL click event
              */
             static void adjust_decrease_event(lv_event_t* event);
 

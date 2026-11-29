@@ -23,6 +23,7 @@ using namespace umbc;
 using namespace std;
 
 
+// static UI state
 umbc::UI::Colors umbc::UI::colors = umbc::UI::default_colors;
 std::string umbc::UI::team_name = "VEX Robotics";
 std::string umbc::UI::team_number = "Team Number";
@@ -34,9 +35,25 @@ std::uint32_t umbc::UI::custom_accent_text = umbc::UI::no_custom_accent_color;
 lv_obj_t* umbc::UI::screen = nullptr;
 
 
+// user configuration
 std::int16_t umbc::UI::header_x() {
+
     return umbc::UI::is_logo_visible
         ? umbc::UI::header_text_x : umbc::UI::header_text_without_logo_x;
+}
+
+
+std::uint32_t umbc::UI::active_accent() {
+
+    return umbc::UI::has_custom_accent
+        ? umbc::UI::custom_accent : umbc::UI::colors.accent;
+}
+
+
+std::uint32_t umbc::UI::active_accent_text() {
+
+    return umbc::UI::has_custom_accent
+        ? umbc::UI::custom_accent_text : umbc::UI::colors.accent_text;
 }
 
 
@@ -126,6 +143,7 @@ void umbc::UI::reset_accent() {
 }
 
 
+// LVGL drawing helpers
 void umbc::UI::draw_card(std::int16_t x0, std::int16_t y0,
     std::int16_t x1, std::int16_t y1, std::uint32_t color) {
 
@@ -194,23 +212,21 @@ lv_obj_t* umbc::UI::draw_button(std::int16_t x, std::int16_t y,
     lv_obj_remove_style_all(button);
     lv_obj_set_pos(button, x, y);
     lv_obj_set_size(button, width, height);
+    std::uint32_t accent = umbc::UI::active_accent();
+    std::uint32_t accent_text = umbc::UI::active_accent_text();
     lv_obj_set_style_bg_color(button,
-        lv_color_hex(primary ? (umbc::UI::has_custom_accent
-            ? umbc::UI::custom_accent : umbc::UI::colors.accent)
-            : umbc::UI::colors.surface),
+        lv_color_hex(primary ? accent : umbc::UI::colors.surface),
         umbc::UI::default_style_selector);
     lv_obj_set_style_bg_opa(button, LV_OPA_COVER,
         umbc::UI::default_style_selector);
     lv_obj_set_style_radius(button, umbc::UI::card_radius,
         umbc::UI::default_style_selector);
+
+    // secondary actions become accented while the touchscreen is held
     if (false == primary) {
-        lv_obj_set_style_bg_color(button,
-            lv_color_hex(umbc::UI::has_custom_accent
-                ? umbc::UI::custom_accent : umbc::UI::colors.accent),
-            LV_STATE_PRESSED);
+        lv_obj_set_style_bg_color(button, lv_color_hex(accent), LV_STATE_PRESSED);
         lv_obj_set_style_text_color(button,
-            lv_color_hex(umbc::UI::has_custom_accent
-                ? umbc::UI::custom_accent_text : umbc::UI::colors.accent_text),
+            lv_color_hex(accent_text),
             LV_STATE_PRESSED);
     }
     lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, user_data);
@@ -218,10 +234,9 @@ lv_obj_t* umbc::UI::draw_button(std::int16_t x, std::int16_t y,
     lv_obj_t* label = lv_label_create(button);
     lv_label_set_text(label, text.c_str());
     lv_obj_center(label);
-    lv_obj_set_style_text_color(label, lv_color_hex(primary
-        ? (umbc::UI::has_custom_accent
-            ? umbc::UI::custom_accent_text : umbc::UI::colors.accent_text)
-        : umbc::UI::colors.text), umbc::UI::default_style_selector);
+    lv_obj_set_style_text_color(label,
+        lv_color_hex(primary ? accent_text : umbc::UI::colors.text),
+        umbc::UI::default_style_selector);
     lv_obj_set_style_text_font(label, &lv_font_montserrat_14,
         umbc::UI::default_style_selector);
     lv_unlock();
@@ -268,12 +283,11 @@ void umbc::UI::draw_header(const std::string& title, const std::string& subtitle
         subtitle, umbc::UI::colors.text_secondary,
         &lv_font_montserrat_12);
 
-    // alliance accents override the header accent while the selected theme remains unchanged
-    std::uint32_t accent = umbc::UI::has_custom_accent
-        ? umbc::UI::custom_accent : umbc::UI::colors.accent;
+    // alliance accents override the configured accent without changing the palette
     umbc::UI::draw_card(text_x, umbc::UI::header_accent_y,
         umbc::UI::screen_width - umbc::UI::page_padding,
-        umbc::UI::header_accent_y + umbc::UI::header_accent_height, accent);
+        umbc::UI::header_accent_y + umbc::UI::header_accent_height,
+        umbc::UI::active_accent());
 }
 
 
@@ -295,9 +309,10 @@ void umbc::UI::draw_action(std::int16_t x0, std::int16_t y0,
         umbc::UI::default_style_selector);
     lv_obj_set_style_radius(button, umbc::UI::card_radius,
         umbc::UI::default_style_selector);
+
+    // navigation cards show their configured accent only while pressed
     lv_obj_set_style_bg_color(button,
-        lv_color_hex(umbc::UI::has_custom_accent
-            ? umbc::UI::custom_accent : umbc::UI::colors.accent),
+        lv_color_hex(umbc::UI::active_accent()),
         LV_STATE_PRESSED);
     lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, user_data);
 
@@ -311,8 +326,7 @@ void umbc::UI::draw_action(std::int16_t x0, std::int16_t y0,
     lv_obj_set_style_text_color(label, lv_color_hex(text_color),
         umbc::UI::default_style_selector);
     lv_obj_set_style_text_color(label,
-        lv_color_hex(umbc::UI::has_custom_accent
-            ? umbc::UI::custom_accent_text : umbc::UI::colors.accent_text),
+        lv_color_hex(umbc::UI::active_accent_text()),
         LV_STATE_PRESSED);
     lv_obj_set_style_text_font(label, &lv_font_montserrat_18,
         umbc::UI::default_style_selector);
@@ -330,8 +344,7 @@ void umbc::UI::draw_action(std::int16_t x0, std::int16_t y0,
         lv_obj_set_style_text_color(detail, lv_color_hex(detail_color),
             umbc::UI::default_style_selector);
         lv_obj_set_style_text_color(detail,
-            lv_color_hex(umbc::UI::has_custom_accent
-                ? umbc::UI::custom_accent_text : umbc::UI::colors.accent_text),
+            lv_color_hex(umbc::UI::active_accent_text()),
             LV_STATE_PRESSED);
         lv_obj_set_style_text_font(detail, &lv_font_montserrat_10,
             umbc::UI::default_style_selector);
@@ -340,9 +353,77 @@ void umbc::UI::draw_action(std::int16_t x0, std::int16_t y0,
 }
 
 
+void umbc::UI::center_radio_content(lv_obj_t* option,
+    const std::string& text, std::int16_t height) {
+
+    lv_point_t text_size;
+    lv_text_get_size(&text_size, text.c_str(), &lv_font_montserrat_14,
+        umbc::UI::text_letter_space, umbc::UI::text_line_space,
+        LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+
+    // retain left alignment while centering the combined content vertically
+    std::int16_t content_height = static_cast<std::int16_t>(text_size.y);
+    if (umbc::UI::radio_indicator_size > content_height) {
+        content_height = umbc::UI::radio_indicator_size;
+    }
+    std::int16_t vertical_padding = (height - content_height)
+        / umbc::UI::circle_radius_divisor;
+
+    lv_obj_set_style_pad_left(option, umbc::UI::radio_horizontal_padding,
+        LV_PART_MAIN);
+    lv_obj_set_style_pad_right(option, umbc::UI::radio_horizontal_padding,
+        LV_PART_MAIN);
+    lv_obj_set_style_pad_top(option, vertical_padding,
+        LV_PART_MAIN);
+    lv_obj_set_style_pad_bottom(option, vertical_padding,
+        LV_PART_MAIN);
+    lv_obj_set_style_pad_column(option,
+        umbc::UI::radio_indicator_text_gap, LV_PART_MAIN);
+}
+
+
+void umbc::UI::style_radio_option(lv_obj_t* option,
+    const std::string& text, std::int16_t height) {
+
+    lv_obj_set_height(option, height);
+    lv_obj_set_style_radius(option, umbc::UI::radio_indicator_size
+        / umbc::UI::circle_radius_divisor, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(option, lv_color_hex(umbc::UI::colors.surface),
+        LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(option, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_radius(option, umbc::UI::card_radius, LV_PART_MAIN);
+    lv_obj_set_style_text_color(option, lv_color_hex(umbc::UI::colors.text),
+        LV_PART_MAIN);
+    lv_obj_set_style_text_font(option, &lv_font_montserrat_14, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(option, lv_color_hex(umbc::UI::colors.accent),
+        static_cast<lv_style_selector_t>(LV_PART_INDICATOR)
+            | static_cast<lv_style_selector_t>(LV_STATE_CHECKED));
+    umbc::UI::center_radio_content(option, text, height);
+}
+
+
+void umbc::UI::draw_navigation(umbc::UI::Interaction& interaction,
+    const std::string& primary_label, lv_event_cb_t primary_callback,
+    std::int16_t y0, std::int16_t y1) {
+
+    std::int16_t button_height = y1 - y0;
+    std::int16_t primary_x = umbc::UI::page_padding
+        + umbc::UI::navigation_button_width
+        + umbc::UI::navigation_gap;
+
+    umbc::UI::draw_button(umbc::UI::page_padding, y0,
+        umbc::UI::navigation_button_width, button_height,
+        "Back", false, umbc::UI::back_event, &interaction);
+    umbc::UI::draw_button(primary_x, y0,
+        umbc::UI::navigation_button_width, button_height,
+        primary_label, true, primary_callback, &interaction);
+}
+
+
+// LVGL event handlers
 void umbc::UI::wait_for_interaction(umbc::UI::Interaction& interaction) {
 
-    // LVGL callbacks run from the display task; poll the shared result from this task
+    // LVGL callbacks update this state from the display task
     while (false == interaction.finished) {
         pros::Task::delay(umbc::UI::event_polling_delay_ms);
     }
@@ -446,6 +527,7 @@ std::uint32_t umbc::UI::tone_color(umbc::UI::Tone tone) {
 }
 
 
+// status screens
 void umbc::UI::show_status(const std::string& title, const std::string& detail,
     umbc::UI::Tone tone) {
 
@@ -473,6 +555,7 @@ void umbc::UI::show_status(const std::string& title, const std::string& detail,
 }
 
 
+// menu screens
 std::size_t umbc::UI::choose(const std::string& title, const std::string& subtitle,
     const std::vector<umbc::UI::Action>& actions) {
 
@@ -547,25 +630,17 @@ std::size_t umbc::UI::choose_radio(const std::string& title,
         bindings[i] = {&interaction, i};
         lv_obj_t* option = lv_checkbox_create(umbc::UI::screen);
         interaction.controls.push_back(option);
-        lv_checkbox_set_text(option, (options[i].label + "\n"
-            + options[i].detail).c_str());
+        std::string option_text = options[i].label;
+        if (false == options[i].detail.empty()) {
+            option_text += "\n" + options[i].detail;
+        }
+        lv_checkbox_set_text(option, option_text.c_str());
         lv_obj_set_pos(option, umbc::UI::page_padding,
             umbc::UI::action_list_y + static_cast<std::int16_t>(i)
                 * (umbc::UI::radio_row_height + umbc::UI::radio_row_gap));
-        lv_obj_set_size(option, umbc::UI::radio_row_width,
+        lv_obj_set_width(option, umbc::UI::radio_row_width);
+        umbc::UI::style_radio_option(option, option_text,
             umbc::UI::radio_row_height);
-        lv_obj_set_style_radius(option, umbc::UI::radio_indicator_size
-            / umbc::UI::circle_radius_divisor,
-            LV_PART_INDICATOR);
-        lv_obj_set_style_bg_color(option, lv_color_hex(umbc::UI::colors.surface),
-            LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(option, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_style_text_color(option, lv_color_hex(umbc::UI::colors.text),
-            LV_PART_MAIN);
-        lv_obj_set_style_text_font(option, &lv_font_montserrat_14, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(option, lv_color_hex(umbc::UI::colors.accent),
-            static_cast<lv_style_selector_t>(LV_PART_INDICATOR)
-                | static_cast<lv_style_selector_t>(LV_STATE_CHECKED));
         lv_obj_add_event_cb(option, umbc::UI::radio_event,
             LV_EVENT_CLICKED, &bindings[i]);
         if (umbc::UI::first_index == i) {
@@ -574,15 +649,9 @@ std::size_t umbc::UI::choose_radio(const std::string& title,
     }
     lv_unlock();
 
-    umbc::UI::draw_button(umbc::UI::page_padding, umbc::UI::navigation_y,
-        umbc::UI::navigation_button_width,
-        umbc::UI::navigation_bottom - umbc::UI::navigation_y,
-        "Back", false, umbc::UI::back_event, &interaction);
-    umbc::UI::draw_button(umbc::UI::page_padding
-            + umbc::UI::navigation_button_width + umbc::UI::navigation_gap,
-        umbc::UI::navigation_y, umbc::UI::navigation_button_width,
-        umbc::UI::navigation_bottom - umbc::UI::navigation_y,
-        "Continue", true, umbc::UI::continue_event, &interaction);
+    umbc::UI::draw_navigation(interaction, "Continue",
+        umbc::UI::continue_event, umbc::UI::navigation_y,
+        umbc::UI::navigation_bottom);
     umbc::UI::wait_for_interaction(interaction);
     return interaction.result;
 }
@@ -636,19 +705,8 @@ std::size_t umbc::UI::choose_list(const std::string& title, const std::string& s
         interaction.controls.push_back(option);
         lv_checkbox_set_text(option, items[i].c_str());
         lv_obj_set_width(option, LV_PCT(umbc::UI::full_percentage));
-        lv_obj_set_height(option, umbc::UI::radio_row_height);
-        lv_obj_set_style_radius(option, umbc::UI::radio_indicator_size
-            / umbc::UI::circle_radius_divisor,
-            LV_PART_INDICATOR);
-        lv_obj_set_style_bg_color(option, lv_color_hex(umbc::UI::colors.surface),
-            LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(option, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_style_text_color(option, lv_color_hex(umbc::UI::colors.text),
-            LV_PART_MAIN);
-        lv_obj_set_style_text_font(option, &lv_font_montserrat_14, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(option, lv_color_hex(umbc::UI::colors.accent),
-            static_cast<lv_style_selector_t>(LV_PART_INDICATOR)
-                | static_cast<lv_style_selector_t>(LV_STATE_CHECKED));
+        umbc::UI::style_radio_option(option, items[i],
+            umbc::UI::radio_row_height);
         lv_obj_add_event_cb(option, umbc::UI::radio_event,
             LV_EVENT_CLICKED, &bindings[i]);
         if (interaction.selected == i) {
@@ -657,15 +715,9 @@ std::size_t umbc::UI::choose_list(const std::string& title, const std::string& s
     }
     lv_unlock();
 
-    umbc::UI::draw_button(umbc::UI::page_padding, umbc::UI::list_button_y,
-        umbc::UI::navigation_button_width,
-        umbc::UI::list_button_bottom - umbc::UI::list_button_y,
-        "Back", false, umbc::UI::back_event, &interaction);
-    umbc::UI::draw_button(umbc::UI::page_padding
-            + umbc::UI::navigation_button_width + umbc::UI::navigation_gap,
-        umbc::UI::list_button_y, umbc::UI::navigation_button_width,
-        umbc::UI::list_button_bottom - umbc::UI::list_button_y,
-        "Continue", true, umbc::UI::continue_event, &interaction);
+    umbc::UI::draw_navigation(interaction, "Continue",
+        umbc::UI::continue_event, umbc::UI::list_button_y,
+        umbc::UI::list_button_bottom);
     umbc::UI::wait_for_interaction(interaction);
     return interaction.result;
 }
@@ -737,15 +789,9 @@ bool umbc::UI::adjust(const std::string& title, const std::string& subtitle,
         umbc::UI::adjust_decrease_y, umbc::UI::adjust_button_width,
         umbc::UI::adjust_button_height, LV_SYMBOL_RIGHT, false,
         umbc::UI::adjust_increase_event, &interaction);
-    umbc::UI::draw_button(umbc::UI::page_padding, umbc::UI::navigation_y,
-        umbc::UI::navigation_button_width,
-        umbc::UI::navigation_bottom - umbc::UI::navigation_y,
-        "Back", false, umbc::UI::back_event, &interaction);
-    umbc::UI::draw_button(umbc::UI::page_padding
-            + umbc::UI::navigation_button_width + umbc::UI::navigation_gap,
-        umbc::UI::navigation_y, umbc::UI::navigation_button_width,
-        umbc::UI::navigation_bottom - umbc::UI::navigation_y,
-        "Save", true, umbc::UI::adjust_save_event, &interaction);
+    umbc::UI::draw_navigation(interaction, "Save",
+        umbc::UI::adjust_save_event, umbc::UI::navigation_y,
+        umbc::UI::navigation_bottom);
     umbc::UI::wait_for_interaction(interaction);
     if (umbc::UI::saved_result == interaction.result) {
         value = interaction.selected;
@@ -772,6 +818,8 @@ bool umbc::UI::confirm(const std::string& title, const std::string& detail,
         {&interaction, umbc::UI::cancelled_result},
         {&interaction, umbc::UI::saved_result}
     };
+
+    // cancel actions stay left of the accented confirmation action
     umbc::UI::draw_button(umbc::UI::confirm_panel_x,
         umbc::UI::confirm_button_y,
         umbc::UI::confirm_button_left_right - umbc::UI::confirm_panel_x,
