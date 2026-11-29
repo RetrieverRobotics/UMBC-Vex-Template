@@ -19,8 +19,8 @@ using namespace pros;
 using namespace umbc;
 using namespace std;
 
-// 1 for if the partner controller is being used or 0 if not
-#define PARTNER_CONTROLLER 0
+// whether the partner controller should be used during autonomous recording and playback
+static constexpr bool is_partner_controller = false;
 
 // global robot object
 umbc::Robot robot = Robot();
@@ -36,9 +36,9 @@ void initialize() {
 
 	INFO("initializing robot...");
 
-	// initialize the LLEMU
-	pros::lcd::initialize();
-	robot.update_lcd_colors();
+	// initialize the custom touchscreen UI
+	robot.configure_ui();
+	umbc::UI::show_status("Initializing Robot", "Loading configuration...");
 
 	// load autonomous selections from the configuration file
 	robot.load_autonomous_selections();
@@ -67,14 +67,15 @@ void disabled() {
 
 	INFO("disabling robot...");
 
-	// display disabled message on the LLEMU
-	umbc::LCD::clear();
-	pros::lcd::set_text(1, "Robot Disabled");
+	// display disabled status on the touchscreen
+	umbc::UI::show_status("Robot Disabled", "Waiting for competition control",
+		umbc::UI::Tone::DISABLED);
 
 	// stop motors without changing solenoid outputs
 	if (false == robot.stop_outputs()) {
 		ERROR("could not stop all motors while disabling robot");
-		pros::lcd::set_text(3, "Motor Stop Failed!");
+		umbc::UI::show_status("Motor Stop Failed", "Do not approach the robot",
+			umbc::UI::Tone::ERROR);
 	}
 
 	INFO("robot disabled");
@@ -96,8 +97,7 @@ void competition_initialize() {
 	
 	INFO("performing competition initialization...");
 
-	// display robot menu on the LLEMU for selecting match type, mode and alliance color
-	umbc::LCD::clear();
+	// display robot menu for selecting match type, mode and alliance color
 	Menu menu = Menu(&robot);
 	menu.robot_menu();
 
@@ -123,10 +123,9 @@ void autonomous() {
 	INFO("performing autonomous routine...");
 
 	// perform selected autonomous routine
-	umbc::LCD::clear();
-	pros::lcd::set_text(1, "Autonomous Active");
-	robot.autonomous(PARTNER_CONTROLLER);
-	umbc::LCD::clear();
+	umbc::UI::show_status("Autonomous Active", "Running selected autonomous routine",
+		umbc::UI::Tone::ACTIVE);
+	robot.autonomous(is_partner_controller);
 	
 	INFO("autonomous routine completed");
 }
@@ -152,15 +151,13 @@ void opcontrol() {
 	// stop motors before displaying any training messages
 	if (false == robot.stop_outputs()) {
 		ERROR("cannot start opcontrol; could not stop all motors");
-		umbc::LCD::clear();
-		pros::lcd::set_text(1, "Motor Stop Failed!");
+		umbc::UI::show_status("Motor Stop Failed", "Do not approach the robot",
+			umbc::UI::Tone::ERROR);
 		std::exit(EXIT_FAILURE);
 	}
 
 	// main opcontrol loop
 	while (true) {
-
-		umbc::LCD::clear();
 
 		// set robot controllers to physical controllers
 		INFO("setting robot controllers to physical controllers...");
@@ -175,10 +172,9 @@ void opcontrol() {
 			// check that an SD card is installed
 			if (0 == pros::usd::is_installed()) {
 				ERROR("autonomous training failed; no SD Card detected");
-				umbc::LCD::clear();
-				pros::lcd::set_text(1, "No SD Card Detected!");
-				pros::lcd::set_text(3, "Power off V5 Brain and insert");
-				pros::lcd::set_text(4, "SD Card.");
+				umbc::UI::show_status("No SD Card Detected",
+					"Power off the V5 Brain and insert an SD card",
+					umbc::UI::Tone::WARNING);
 				return;
 			}
 
@@ -186,18 +182,18 @@ void opcontrol() {
 			if (false == umbc::Robot::has_autonomous_directory(robot.get_match_type())) {
 				std::string directory = umbc::Robot::get_autonomous_list_directory(robot.get_match_type());
 				ERROR("autonomous training failed; " + directory + " is missing on the SD card");
-				umbc::LCD::clear();
-				pros::lcd::set_text(1, "Missing Autonomous Folder!");
-				pros::lcd::set_text(3, "Create " + directory);
-				pros::lcd::set_text(4, "on SD Card.");
+				umbc::UI::show_status("Missing Autonomous Folder",
+					"Create " + directory + " on the SD card",
+					umbc::UI::Tone::WARNING);
 				return;
 			}
 
 			// train autonomous routine
-			pros::lcd::set_text(1, "Autonomous Training Active");
-			bool training_completed = robot.train_autonomous(PARTNER_CONTROLLER);
+			umbc::UI::show_status("Autonomous Training Active",
+				"Drive the robot to begin recording", umbc::UI::Tone::ACTIVE);
+			bool training_completed = robot.train_autonomous(is_partner_controller);
 			INFO("autonomous training ended; exiting program");
-			pros::Task::delay(MSG_DELAY_MS);
+			pros::Task::delay(umbc::UI::message_display_delay_ms);
 
 			// PROS requests exit to the V5 Brain's program screen
 			std::exit(training_completed ? EXIT_SUCCESS : EXIT_FAILURE);
@@ -205,7 +201,8 @@ void opcontrol() {
 		
 		// normal opcontrol mode
 		else {
-			pros::lcd::set_text(1, "Opcontrol Active");
+			umbc::UI::show_status("Opcontrol Active", "Physical controllers are connected",
+				umbc::UI::Tone::ACTIVE);
 			INFO("opcontrol active");
 			robot.opcontrol();
 		}
