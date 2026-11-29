@@ -171,6 +171,11 @@ namespace umbc {
             // motor voltage in millivolts used to stop a V5 motor
             static constexpr std::int32_t motor_stop_voltage_mv = 0;
 
+            // UI accent colors for tournament alliances
+            static constexpr std::uint32_t red_alliance_accent = 0x00FF3434;
+            static constexpr std::uint32_t blue_alliance_accent = 0x002D7DFF;
+            static constexpr std::uint32_t alliance_accent_text = 0x00FFFFFF;
+
             umbc::Robot::MatchType match_type;          // current match type
             umbc::Robot::AllianceColor alliance_color;  // current alliance color
             umbc::Robot::Mode mode;                     // current mode
@@ -308,6 +313,13 @@ namespace umbc {
             Robot();
 
             /**
+             * @brief Configures team branding used by the touchscreen UI
+             *
+             * @note Implemented by the user in branding.cpp
+             */
+            void configure_ui();
+
+            /**
              * @brief Performs user program initialization
              * 
              * Performs user implemented program initialization, such as initializing
@@ -361,18 +373,18 @@ namespace umbc {
             umbc::Robot::AllianceColor get_alliance_color();
 
             /**
-             * @brief Set alliance color and update LCD colors if initialized
+             * @brief Set alliance color and update the UI accent
              *
              * @param alliance_color: Alliance color
             */
             void set_alliance_color(umbc::Robot::AllianceColor alliance_color);
 
             /**
-             * @brief Updates LCD colors for the current alliance
-             *
-             * @note No alliance restores the bundled LLEMU's default green background and dark text.
+            * @brief Updates UI accent colors for the current alliance
+            *
+            * @note No alliance restores the active theme's default accent.
             */
-            void update_lcd_colors();
+            void update_ui_accent();
 
             /**
              * @brief Retrieve current robot mode
