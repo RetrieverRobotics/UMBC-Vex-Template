@@ -71,34 +71,33 @@ umbc::Robot::AllianceColor umbc::Robot::get_alliance_color() {
 
 void umbc::Robot::set_alliance_color(umbc::Robot::AllianceColor alliance_color) {
     this->alliance_color = alliance_color;
-
-    if (true == pros::lcd::is_initialized()) {
-        this->update_lcd_colors();
-    }
+    this->update_ui_accent();
 }
 
 
-void umbc::Robot::update_lcd_colors() {
+void umbc::Robot::update_ui_accent() {
 
     switch (this->alliance_color) {
 
         case umbc::Robot::AllianceColor::RED: {
-            umbc::LCD::set_colors(pros::Color::red, pros::Color::white);
+            umbc::UI::set_accent(this->red_alliance_accent,
+                this->alliance_accent_text);
             break;
         }
 
         case umbc::Robot::AllianceColor::BLUE: {
-            umbc::LCD::set_colors(pros::Color::blue, pros::Color::white);
+            umbc::UI::set_accent(this->blue_alliance_accent,
+                this->alliance_accent_text);
             break;
         }
 
         case umbc::Robot::AllianceColor::NONE: {
-            umbc::LCD::reset_colors();
+            umbc::UI::reset_accent();
             break;
         }
 
         default: {
-            ERROR("cannot update LCD colors; invalid alliance color");
+            ERROR("cannot update UI accent; invalid alliance color");
             break;
         }
     }
@@ -683,7 +682,9 @@ void umbc::Robot::autonomous(bool is_partner_controller) {
     // no valid autonomous selection
     else {
         ERROR("cannot perform autonomous; invalid autonomous selection");
-        pros::lcd::set_text(3, "Invalid Autonomous Selection");
+        umbc::UI::show_status("Invalid Autonomous Selection",
+            "Choose an autonomous routine before enabling the robot",
+            umbc::UI::Tone::ERROR);
     }
 
     INFO("autonomous completed");
@@ -699,7 +700,8 @@ void umbc::Robot::autonomous_recorded(const std::string& recording_name, bool is
     FileExplorer file_explorer = FileExplorer(this->get_autonomous_list_directory(this->match_type));
     if (false == file_explorer.is_file(recording_name + this->autonomous_file_extension)) {
         ERROR("cannot play back recorded autonomous; " + file_path_master + " does not exist");
-        pros::lcd::set_text(3, "Recording Not Found");
+        umbc::UI::show_status("Recording Not Found", file_path_master,
+            umbc::UI::Tone::ERROR);
         return;
     }
 
@@ -794,30 +796,8 @@ std::string umbc::Robot::next_autonomous_name() {
 
 bool umbc::Robot::confirm_autonomous_save(const std::string& recording_name) {
 
-    // wait for any previous touchscreen press to be released
-    while (0 != umbc::LCD::read_buttons()) {
-        pros::Task::delay(this->opcontrol_delay_ms);
-    }
-
-    umbc::LCD::clear();
-    pros::lcd::set_text(1, "Save Autonomous Recording?");
-    pros::lcd::set_text(2, recording_name + this->autonomous_file_extension);
-    pros::lcd::set_text(4, "1) Save");
-    pros::lcd::set_text(5, "2) Discard");
-
-    std::uint8_t btn_press = 0;
-    while (LCD_BTN_LEFT != btn_press && LCD_BTN_CENTER != btn_press) {
-
-        btn_press = umbc::LCD::read_buttons();
-        pros::Task::delay(this->opcontrol_delay_ms);
-    }
-
-    // consume the selection press before leaving the prompt
-    while (0 != umbc::LCD::read_buttons()) {
-        pros::Task::delay(this->opcontrol_delay_ms);
-    }
-
-    return LCD_BTN_LEFT == btn_press;
+    return umbc::UI::confirm("Save Recording?",
+        recording_name + this->autonomous_file_extension, "Save", "Discard");
 }
 
 
@@ -918,7 +898,9 @@ bool umbc::Robot::train_autonomous(bool is_partner_controller) {
         if (0 != remaining_ms % this->ms_per_s) {
             ++remaining_s;
         }
-        pros::lcd::set_text(3, "Time Remaining: " + std::to_string(remaining_s) + " s");
+        umbc::UI::show_status("Recording Autonomous",
+            "Time remaining: " + std::to_string(remaining_s) + " seconds",
+            umbc::UI::Tone::ACTIVE);
 
         // account for display time before delaying so the countdown does not accumulate drift
         elapsed_ms = pros::millis() - recording_start_ms;
@@ -944,33 +926,34 @@ bool umbc::Robot::train_autonomous(bool is_partner_controller) {
         INFO("partner controller recording stopped");
     }
 
-    // use the default LCD colors to signal that recording is no longer active
-    umbc::LCD::reset_colors();
-    umbc::LCD::clear();
+    // restore the theme accent to signal that recording is no longer active
+    umbc::UI::reset_accent();
     if (false == outputs_stopped) {
         ERROR("autonomous training failed; could not stop all motors");
-        pros::lcd::set_text(1, "Motor Stop Failed!");
-        pros::lcd::set_text(3, "Do not approach the robot.");
+        umbc::UI::show_status("Motor Stop Failed", "Do not approach the robot",
+            umbc::UI::Tone::ERROR);
         return false;
     }
 
     if (false == controller_recorder_master.isControllerInput()
         || (true == is_partner_controller && false == controller_recorder_partner.isControllerInput())) {
         ERROR("autonomous training failed; no controller input recorded");
-        pros::lcd::set_text(1, "No Recording To Save");
+        umbc::UI::show_status("No Recording To Save", "No controller input was detected",
+            umbc::UI::Tone::WARNING);
         return false;
     }
 
     std::string recording_name = this->next_autonomous_name();
     if (recording_name.empty()) {
-        pros::lcd::set_text(1, "Cannot Read Recording Folder");
+        umbc::UI::show_status("Cannot Read Recording Folder",
+            "Check the SD card", umbc::UI::Tone::ERROR);
         return false;
     }
 
     if (false == this->confirm_autonomous_save(recording_name)) {
         INFO("autonomous recording discarded");
-        umbc::LCD::clear();
-        pros::lcd::set_text(1, "Recording Discarded");
+        umbc::UI::show_status("Recording Discarded", recording_name,
+            umbc::UI::Tone::NORMAL);
         return true;
     }
 
@@ -981,23 +964,22 @@ bool umbc::Robot::train_autonomous(bool is_partner_controller) {
         || true == file_explorer.is_file(recording_name + this->autonomous_partner_suffix
             + this->autonomous_file_extension)) {
         ERROR("cannot save autonomous recording; directory changed or name is already in use");
-        umbc::LCD::clear();
-        pros::lcd::set_text(1, "Recording Not Saved");
-        pros::lcd::set_text(3, "Folder changed or name in use");
+        umbc::UI::show_status("Recording Not Saved",
+            "The folder changed or the file name is in use",
+            umbc::UI::Tone::ERROR);
         return false;
     }
 
     std::string file_path_master = this->autonomous_file_path(this->match_type, recording_name, false);
     std::string file_path_partner = this->autonomous_file_path(this->match_type, recording_name, true);
-    umbc::LCD::clear();
-    pros::lcd::set_text(1, "Saving Recording...");
+    umbc::UI::show_status("Saving Recording", recording_name);
 
     // save master controller file
     INFO("saving master controller file...");
     if (0 > controller_recorder_master.save(file_path_master.c_str())) {
         ERROR("autonomous training failed; could not save " + file_path_master);
-        pros::lcd::set_text(1, "Recording Save Failed");
-        pros::lcd::set_text(3, "Check SD card space");
+        umbc::UI::show_status("Recording Save Failed",
+            "Check available SD card space", umbc::UI::Tone::ERROR);
         return false;
     }
     INFO("master controller file saved to " << file_path_master);
@@ -1007,8 +989,8 @@ bool umbc::Robot::train_autonomous(bool is_partner_controller) {
         INFO("saving partner controller file...");
         if (0 > controller_recorder_partner.save(file_path_partner.c_str())) {
             ERROR("autonomous training failed; could not save " + file_path_partner);
-            pros::lcd::set_text(1, "Partner Save Failed");
-            pros::lcd::set_text(3, "Incomplete files; not selected");
+            umbc::UI::show_status("Partner Save Failed",
+                "Incomplete files were not selected", umbc::UI::Tone::ERROR);
             return false;
         }
         INFO("partner controller file saved to " << file_path_partner);
@@ -1017,13 +999,13 @@ bool umbc::Robot::train_autonomous(bool is_partner_controller) {
     // select the new recording so it plays back during autonomous
     if (false == this->set_autonomous(this->match_type, umbc::Robot::AutonomousType::RECORDED, recording_name)) {
         ERROR("recording saved but could not save autonomous selection");
-        pros::lcd::set_text(1, "Recording Saved");
-        pros::lcd::set_text(3, "Selection Save Failed");
+        umbc::UI::show_status("Recording Saved", "Selection save failed",
+            umbc::UI::Tone::WARNING);
         return false;
     }
 
-    pros::lcd::set_text(1, "Recording Saved");
-    pros::lcd::set_text(3, recording_name + this->autonomous_file_extension);
+    umbc::UI::show_status("Recording Saved",
+        recording_name + this->autonomous_file_extension, umbc::UI::Tone::SUCCESS);
     INFO("autonomous training complete");
     return true;
 }
